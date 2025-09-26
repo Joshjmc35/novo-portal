@@ -1,0 +1,927 @@
+        <!-- Admin Panel (hidden by default) -->
+        <div id="admin-panel" class="admin-panel" style="display: none;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+                <h2 style="margin: 0;">Administrator Panel</h2>
+                <button class="btn" onclick="adminLogout()" style="background: linear-gradient(135deg, #6c757d 0%, #495057 100%); font-size: 0.9rem; padding: 0.5rem 1rem;">Exit Admin Mode</button>
+            </div>
+            
+            <!-- Admin Tabs -->
+            <div style="display: flex; gap: 1rem; margin-bottom: 2rem; border-bottom: 2px solid #eee;">
+                <button id="content-tab" class="admin-tab active" onclick="showTab('content')">Content Management</button>
+                <button id="employees-tab" class="admin-tab" onclick="showTab('employees')">Employee Management</button>
+            </div>
+
+            <!-- Content Management Tab -->
+            <div id="content-management" class="admin-tab-content">
+                <h3 style="color: #1e3c72; margin-bottom: 1.5rem;">Add New Content</h3>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="section-select">Section</label>
+                        <select id="section-select">
+                            <option value="important-links">Important Links</option>
+                            <option value="work-instructions">Work Instructions</option>
+                            <option value="quick-access">Quick Access</option>
+                            <option value="resources">Resources</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="item-title">Title</label>
+                        <input type="text" id="item-title" placeholder="Enter title">
+                    </div>
+                    <div class="form-group">
+                        <label for="item-url">URL (optional)</label>
+                        <input type="url" id="item-url" placeholder="https://example.com">
+                    </div>
+                    <button class="btn" onclick="addItem()">Add Item</button>
+                </div>
+                <div class="form-group">
+                    <label for="item-description">Description</label>
+                    <textarea id="item-description" rows="2" placeholder="Brief description or instructions"></textarea>
+                </div>
+            </div>
+
+            <!-- Employee Management Tab -->
+            <div id="employee-management" class="admin-tab-content" style="display: none;">
+                <h3 style="color: #1e3c72; margin-bottom: 1.5rem;">Add New Employee</h3>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="new-employee-id">Employee ID</label>
+                        <input type="text" id="new-employee-id" placeholder="NV007" style="text-transform: uppercase;">
+                    </div>
+                    <div class="form-group">
+                        <label for="new-employee-name">Full Name</label>
+                        <input type="text" id="new-employee-name" placeholder="John Doe">
+                    </div>
+                    <div class="form-group">
+                        <label for="new-employee-password">Password</label>
+                        <input type="text" id="new-employee-password" placeholder="password123">
+                    </div>
+                    <div class="form-group">
+                        <label for="new-employee-role">Role</label>
+                        <select id="new-employee-role">
+                            <option value="employee">Employee</option>
+                            <option value="admin">Admin</option>
+                        </select>
+                    </div>
+                    <button class="btn" onclick="addEmployee()">Add Employee</button>
+                </div>
+                
+                <h3 style="color: #1e3c72; margin: 2rem 0 1.5rem 0;">Current Employees</h3>
+                <div id="employees-list" class="links-grid">
+                    <!-- Employee list will be populated here -->
+                </div>
+            </div>
+        </div>    <header class="header">
+        <div class="banner-container">
+            <img src="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wCEAAkGBw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8WFhURFhUYHSggGBolGxUVITEhJSkrLi4uFx8zODMtNygtLisBCgoKDg0OFRAQFysdFx0tLS0tLS0tLS0tLS0rLS0tLSstLS0tKy0tLS0tKystKy0tLS0tLS0tKy0tLS0tLS0rN//AABEIAF4AyAMBIgACEQEDEQH/xAAcAAABBQEBAQAAAAAAAAAAAAABAAIDBAUGBwj/xABCEAABAwIDBQYEBAMGBAcAAAABAAIDBBEYITFBUWFxcgUGEoGRIhOhwQcyscIU0fAjQlJi4fEVJDOyFhdygpKj0v/EABgBAQEBAQEAAAAAAAAAAAAAAAABAgME/8QAGxEBAQEAAwEBAAAAAAAAAAAAAAERITFBEgL/2gAMAwEAAhEDEQA/APXQnBCAE4JO1ohEBAHBKyNkhaCCNy4Jy4bxNdIiNjCyUhShKyAhJCQSslQE4JqUITynhMQNKUdycgaE4JoThFcTCLUNyNEaJJyKNALTgEQE4BOFqGhEBOAQpWN0hkTxKE4FAHBOHJIXhGiZr08BcbQ4srJKWGojBdOXRBjOFpGZN7+zDqmFy6fxY7lYdLiXhhfMrOGPa4eUnM+aw6+J7YHuiHjIAI3XOV/a/wBkZhPEBIGMJ+E62HnvSvOJZWU7ql1Sw4nxluGNm6xvv9eFzqLqx3bx9LNgpZJQHMJ8QY4A6gAtIsPRBdKF0Ddya5yNgm1KGgp1kHFCErJypOCQJXQJQhZCyBqPkISjwSIpWRCYCmgEiinY4LEJLHZSNGIJyaKiQKEXGJCUhICUdCBH4o3+HHoVg1vZFE8gGlgLhJrwvqHnNwBt6Kwk7pTQjE8sJdawBscyTl5DVV2R0TLt+GwLSAfCs4DFq0+ELolS7rQF5OGF7BqWOy9ldRg+ytCKGLIlpBUHpJoUZZjf+RY7Tw3WYhSlIXM0rQ5tOwrJjp8QOQbmdCo8N1jy4s2t3gDNbdDE4Y2uy1HA6qPwLNZJgayyDsKbmXY4GxvtOiydXJSRH4WEDaUlJJOdijubSAhNRCEYLBUQNpRslCaUiKtEhSADdJpQdGIISCcE0OMZNa03JsB9U5HzLJ7e7yfK0vvxDdl+HaXbNdRrF7xdnPdE4tGKwPqtPcX4qSQy1HDKO2RaAEk6hBAm7WMuZ0yvvU3eAGWCVo1Ib9M1z01YHRNbC9xJdcb+t/LzV/C9kj8EgcPb1KvVsM+JRwxTSWwNLidyfR0E7nhmONl9uK9vILsAGyqSy1LDIzGy4Og8O4XvVgj5eFh+qE/nG5dE/+HnG0coBBBzuFmddJaWaVZ3Jdwz2lHM+1mMJOKxJHFbdG+siiY3C2NnLy4WG7a4C7SFcBgZjqpCZNQfpzWSb2rfOJW/TkgDf0E7jTNIKyq0BnpuMVZnLNpYzHJLCJJPg4WjJu5bQaLIUhpC1Ey1LCEKUhEUsLO7zU0pJIjcdtgRYjZr6K8Ql4dKKhY+RYhJBGKVj5YyTd5Gf1C9k7PpHvaBfQW16jguJo8P5tRnyO9deN1VaKQ+aHFNGgQ5qEWG/oUlXqJCGhtNJISvdMDjY3AudgJyusxnUYhQhPDbfKUIUyWXs1rgLXzGi1Quy7r/yfvFXcqJZOFyPosLgrnM9zdmhSVE2Bqp4TcKSnlhA4W3QGxtOhpMgOqgOJjstdCp6VgF0OO1y7OOzVMdpXJQnLUbCM9L7jfRm5ESNC8hcXdlUgBJrLHYfh03/ACXpB09MjdYlY22aX3WKmWjqAOsKOIYQFJKRhJ5qSBpVJhsLK/TaXMZHGdEy8iALt4uQ0LWMaCdAb4d+i5xtDLjcHsdqSL8Su14/GYbIW2Yf7tF5LwbK4gZkXPlvFJrr4JDIJRGRhFhfWx6V1QAU2LJBGy5qs0Jl1q1kTBDUvNS6Y2RhkLZSHQEhzsQOIkEDRRz1MQDTt4CfyOvO6i8tGF7X3aAP1k/jrxXF1NDhcGXJJ2HbqpjHDcrZVZQ7HYmjFJmCTgdbEDq88PNm9cjJGxzfEPMdPqOuutmhjPmhgPzG/wBWrZl7pV3+WnYWs8wvl1I2kc+aiPPJOZcWPI3EEKPqCdIwG/zAaiy72rAf2aw7MbG36mh3/HZUzT6A89bP8+rS9+pjM6ADME8NiAYGm9nX4Z+m5WvwBa1Hf5s7qlsQ3vfhd6aK4O0KbtNmO7GkgK+T3O/KQHZ5jyumWFuGKdS9xK/4n08jjzA9+i+Q+5NDS1r3umhkfHEGubUB9oy6RzgAGgM2Ekn1XJfFUi7WN1JOQbyI5jQJ0MheZJIpXeOS8hbdgOxdTZrJ2t8z7gkEAhVJTwMqwMLX3XKFx/aQRuHygD2VG+V6rVkpC7PFZNqL2NgjjKXqylKOJWqEOJAaF1fY3dszvBkFgD8urj08lkHPRoYj60j3j4e+K6Eqen7OwDJtgNjRo0ea2KKnBGYWWb0Xgf5rPwN5qI1LhYEKlW1lRFcgWHq7pvI2/fyqjNvMmhjAJeU+r7eDCcDchfLWy5+r7WqJXjMhvi8LCDoSLYtOxBz1kT9fZONq/wCtV29dSVZZhJbI3N5GzKx8uq6eSd7QZJL8hvb7j91y9JSNZGWPJGKytzOaZDNwi4bfM8sqQd3DJqeJnKwI1sM7X5rYnpS0AhPeY/iJZc7Cub7VrQXEHLqbNBsD9OgF7nXkXHMdqJHNF8Qxb7+o81cJAYcNxnewzvfgPHvGV1z/AGhNcACwG2+9yfM8uizYWXVLqvUVgdmU1LMHNElrBzSNi6RkjXAtdzBW3LT6nZ+vhOqkxhNgJDiuXNr7nqOzh9TjBF7rKBINjJlIhp6JEgf+6Rc87ZW5rvJOxhDTgBdnJcG+wXGQubGXYRlkNSLOOh58FjVPfqBgjf8AKJLbkE5E8wHfmN82d1lfWyR7OPMCzh5leeZcHAa7w22LNrILf8rNr3zJsHNjDruNxfNO7CdTxUklLkXTtdJKNry2SxaOQaABzK4iPvLM9zsEUYZqJHeFhtyucKsPfetxOOCEWaAI2Pte1wNhHNXPcF9O4x3CXIzZD6hc33b/ABJq++M1E6hLqTCLCLKcEyM8dMaAyGwbpkclqj8ROFwblEWG8Ej7bnBrb/7gtruf2PG7E5pFnG/n9F1tPBcMdcgNFmBdE7FZbKzEHODnbArmppNWrjO83aLHhwYdNzjrwOxdjS1BDQVDlO3Vd0e0JCx93H4d5WJWNsOA91sdBCzFr84+LBdKGlKWWOJSAKKjPiHlnYb6rlVsQ/aFINL/AEW12T23OGkOeRpe24hYaijMQhOpEWi2bYLK++p21i1XdCmqmh4N7/m5q+I42Mfzv6ey5ylrXsOJpu5Z/aVXUOxNYcQJzJuAOGa8vWdZPUg7ZptTHG9trNy8ws6j7vVznAhgGdrDRV6dvaTbHHZb0HTQ7MmF55Lfla6e4vVOb0PdKtBuJG28TRr06LM7a7HcGONRK2y36dQZEaNObFyXaLsUjv4Vq1dNXONzKOgVWrODrz6qJpJzINtvpKu7TcflWDINUaOcZzJi3+K3TN+nfJ6FYNQLqOSo7FZNrPdaVmqeunNZhz5RFCnB17rJ7ZqzFGT/AFaclvPFiuW/E2kOCHzd90ZF5l5KT/UcR9PQsAc0DRZnaHf6RsbmiNod8V2kEW1y8lyfZHaDXubzP5SDYg81C/twLx8vtEYtdUdqdhN7VihfLBJJFG4zYjKQHFoIDHEEZE3Psse+5t7i+lxoFyPZXarWRlr3OOtyBmXEawXdXj7a6u+rqWmz5lpJ6LJ7vS3jxAq3RSNZxVXlqBZeWsOwrBbMvK7aDKM8Kxq+o1DQ<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Novo Logistics - Work Portal</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            color: white;
+            padding: 2rem 0;
+            text-align: center;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+            margin-bottom: 2rem;
+        }
+
+        .logo-container {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 1rem;
+        }
+
+        .logo {
+            width: 50px;
+            height: 50px;
+            background: #ff6b35;
+            transform: rotate(45deg);
+            position: relative;
+        }
+
+        .logo::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) rotate(-45deg);
+            width: 60%;
+            height: 60%;
+            background: white;
+        }
+
+        .company-name {
+            font-size: 3rem;
+            font-weight: 300;
+            letter-spacing: 8px;
+            text-transform: uppercase;
+        }
+
+        .tagline {
+            font-size: 1.2rem;
+            letter-spacing: 4px;
+            opacity: 0.9;
+            margin-top: 0.5rem;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 2rem;
+        }
+
+        .admin-panel {
+            background: white;
+            border-radius: 15px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+            border: 3px solid #1e3c72;
+        }
+
+        .admin-panel h2 {
+            color: #1e3c72;
+            margin-bottom: 1.5rem;
+            font-size: 1.8rem;
+            text-align: center;
+        }
+
+        .form-group {
+            margin-bottom: 1rem;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            color: #1e3c72;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 0.75rem;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: border-color 0.3s;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: #1e3c72;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr auto;
+            gap: 1rem;
+            align-items: end;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #ff6b35 0%, #f7931e 100%);
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 600;
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(255,107,53,0.3);
+        }
+
+        .content-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 2rem;
+        }
+
+        .section {
+            background: white;
+            border-radius: 15px;
+            padding: 2rem;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+            transition: transform 0.3s;
+        }
+
+        .section:hover {
+            transform: translateY(-5px);
+        }
+
+        .section-title {
+            color: #1e3c72;
+            font-size: 1.5rem;
+            margin-bottom: 1.5rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 3px solid #ff6b35;
+        }
+
+        .links-grid {
+            display: grid;
+            gap: 0.75rem;
+        }
+
+        .link-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem;
+            background: linear-gradient(135deg, #f8f9ff 0%, #e6f2ff 100%);
+            border-radius: 8px;
+            border-left: 4px solid #1e3c72;
+            transition: all 0.3s;
+        }
+
+        .link-item:hover {
+            transform: translateX(5px);
+            box-shadow: 0 4px 15px rgba(30,60,114,0.1);
+        }
+
+        .link-content {
+            flex-grow: 1;
+        }
+
+        .link-title {
+            font-weight: 600;
+            color: #1e3c72;
+            text-decoration: none;
+            font-size: 1.1rem;
+        }
+
+        .link-description {
+            color: #666;
+            font-size: 0.9rem;
+            margin-top: 0.25rem;
+        }
+
+        .link-actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .btn-small {
+            padding: 0.4rem 0.8rem;
+            font-size: 0.8rem;
+            border-radius: 5px;
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%);
+        }
+
+        .admin-tab {
+            background: transparent;
+            border: none;
+            padding: 1rem 1.5rem;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 600;
+            color: #6c757d;
+            border-bottom: 3px solid transparent;
+            transition: all 0.3s;
+        }
+
+        .admin-tab.active {
+            color: #1e3c72;
+            border-bottom-color: #ff6b35;
+        }
+
+        .admin-tab:hover {
+            color: #1e3c72;
+        }
+
+        .admin-tab-content {
+            display: block;
+        }
+
+        .employee-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem;
+            background: linear-gradient(135deg, #f8f9ff 0%, #e6f2ff 100%);
+            border-radius: 8px;
+            border-left: 4px solid #1e3c72;
+            margin-bottom: 0.75rem;
+        }
+
+        .employee-info {
+            flex-grow: 1;
+        }
+
+        .employee-id {
+            font-weight: 600;
+            color: #1e3c72;
+            font-size: 1.1rem;
+        }
+
+        .employee-details {
+            color: #666;
+            font-size: 0.9rem;
+            margin-top: 0.25rem;
+        }
+
+        .employee-role-badge {
+            display: inline-block;
+            padding: 0.2rem 0.6rem;
+            border-radius: 12px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            margin-left: 0.5rem;
+        }
+
+        .role-admin {
+            background: linear-gradient(135deg, #ff6b35 0%, #f7931e 100%);
+            color: white;
+        }
+
+        .role-employee {
+            background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+            color: white;
+        }
+
+        .warehouse-bg {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 300px;
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 300"><rect fill="%23f0f4f8" width="1200" height="300"/><g opacity="0.1"><path d="M0 200h100v100H0z" fill="%231e3c72"/><path d="M150 150h100v150H150z" fill="%231e3c72"/><path d="M300 180h100v120H300z" fill="%231e3c72"/><path d="M450 160h100v140H450z" fill="%231e3c72"/></g></svg>') repeat-x;
+            opacity: 0.3;
+            z-index: -1;
+        }
+
+        @media (max-width: 768px) {
+            .company-name {
+                font-size: 2rem;
+                letter-spacing: 4px;
+            }
+            
+            .tagline {
+                font-size: 1rem;
+                letter-spacing: 2px;
+            }
+            
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+            
+            .content-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="warehouse-bg"></div>
+    
+    <header class="header">
+        <div class="container">
+            <div class="logo-container">
+                <div class="logo"></div>
+                <div>
+                    <div class="company-name">NOVO</div>
+                    <div class="tagline">LOGISTICS</div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <div class="container">
+        <!-- Employee Login Panel -->
+        <div id="employee-login-panel" class="admin-panel">
+            <h2>Novo Logistics Employee Portal</h2>
+            <p style="text-align: center; color: #666; margin-bottom: 2rem;">Please sign in with your employee credentials</p>
+            <div class="form-group">
+                <label for="employee-id">Employee ID</label>
+                <input type="text" id="employee-id" placeholder="Enter your employee ID (e.g., NV001)" style="text-transform: uppercase;">
+            </div>
+            <div class="form-group">
+                <label for="employee-password">Password</label>
+                <input type="password" id="employee-password" placeholder="Enter your password">
+            </div>
+            <div style="text-align: center;">
+                <button class="btn" onclick="employeeLogin()">Sign In</button>
+            </div>
+            <div id="login-error" style="color: #e74c3c; background: #ffeaea; border: 1px solid #e74c3c; border-radius: 8px; padding: 1rem; text-align: center; margin-top: 1rem; display: none; font-weight: 600;"></div>
+        </div>
+
+        <!-- Welcome Panel -->
+        <div id="welcome-panel" class="admin-panel" style="display: none; background: linear-gradient(135deg, #e8f5e8 0%, #d4edda 100%); border-color: #28a745;">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+                <div>
+                    <h2 style="margin: 0; color: #155724;">Welcome, <span id="employee-name"></span>!</h2>
+                    <p style="margin: 0.5rem 0 0 0; color: #155724;">Employee ID: <span id="display-employee-id"></span></p>
+                </div>
+                <div style="display: flex; gap: 1rem;">
+                    <button id="admin-access-btn" class="btn" onclick="showAdminLogin()" style="background: linear-gradient(135deg, #ff6b35 0%, #f7931e 100%); display: none;">Admin Access</button>
+                    <button class="btn" onclick="employeeLogout()" style="background: linear-gradient(135deg, #6c757d 0%, #495057 100%);">Sign Out</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Admin Login Panel -->
+        <div id="admin-login-panel" class="admin-panel" style="display: none;">
+            <h2>Administrator Access</h2>
+            <p style="text-align: center; color: #666; margin-bottom: 2rem;">Additional authentication required for content management</p>
+            <div class="form-group">
+                <label for="admin-password">Admin Password</label>
+                <input type="password" id="admin-password" placeholder="Enter administrator password">
+            </div>
+            <div style="display: flex; gap: 1rem; justify-content: center;">
+                <button class="btn" onclick="adminLogin()">Access Admin Panel</button>
+                <button class="btn" onclick="cancelAdminLogin()" style="background: linear-gradient(135deg, #6c757d 0%, #495057 100%);">Cancel</button>
+            </div>
+            <div id="admin-login-error" style="color: #e74c3c; background: #ffeaea; border: 1px solid #e74c3c; border-radius: 8px; padding: 1rem; text-align: center; margin-top: 1rem; display: none; font-weight: 600;"></div>
+        </div>
+
+        <div class="content-grid">
+            <div class="section">
+                <h3 class="section-title">Important Links</h3>
+                <div id="important-links" class="links-grid">
+                    <!-- Links will be added here dynamically -->
+                </div>
+            </div>
+
+            <div class="section">
+                <h3 class="section-title">Work Instructions</h3>
+                <div id="work-instructions" class="links-grid">
+                    <!-- Instructions will be added here dynamically -->
+                </div>
+            </div>
+
+            <div class="section">
+                <h3 class="section-title">Quick Access</h3>
+                <div id="quick-access" class="links-grid">
+                    <!-- Quick access items will be added here dynamically -->
+                </div>
+            </div>
+
+            <div class="section">
+                <h3 class="section-title">Resources</h3>
+                <div id="resources" class="links-grid">
+                    <!-- Resources will be added here dynamically -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Authentication configuration
+        const ADMIN_PASSWORD = 'novo2025'; // Admin password
+        
+        // Employee database - Add/remove employees here
+        let EMPLOYEES = {
+            'NV001': { password: 'logistics123', name: 'John Smith', role: 'admin' },
+            'NV002': { password: 'warehouse456', name: 'Sarah Johnson', role: 'employee' },
+            'NV003': { password: 'shipping789', name: 'Mike Davis', role: 'employee' },
+            'NV004': { password: 'receiving321', name: 'Lisa Wilson', role: 'employee' },
+            'NV005': { password: 'inventory654', name: 'Tom Brown', role: 'admin' },
+            'NV006': { password: 'dispatch987', name: 'Amy Garcia', role: 'employee' }
+        };
+        
+        let isEmployeeAuthenticated = false;
+        let isAdmin = false;
+        let currentEmployee = null;
+
+        // Data storage object
+        let portalData = {
+            'important-links': [],
+            'work-instructions': [],
+            'quick-access': [],
+            'resources': []
+        };
+
+        // Utility functions (must be defined first)
+        function showError(message, elementId) {
+            console.log('Showing error:', message, elementId);
+            const errorDiv = document.getElementById(elementId);
+            if (errorDiv) {
+                errorDiv.textContent = message;
+                errorDiv.style.display = 'block';
+                errorDiv.style.visibility = 'visible';
+                console.log('Error displayed');
+            } else {
+                console.log('Error div not found, using alert');
+                alert(message);
+            }
+        }
+
+        function hideError(elementId) {
+            const errorDiv = document.getElementById(elementId);
+            if (errorDiv) {
+                errorDiv.style.display = 'none';
+            }
+        }
+
+        // Employee authentication functions
+        function employeeLogin() {
+            const employeeId = document.getElementById('employee-id').value.toUpperCase().trim();
+            const password = document.getElementById('employee-password').value;
+            const errorDiv = document.getElementById('login-error');
+
+            if (!employeeId || !password) {
+                showError('Please enter both Employee ID and Password', 'login-error');
+                return;
+            }
+
+            if (EMPLOYEES[employeeId] && EMPLOYEES[employeeId].password === password) {
+                isEmployeeAuthenticated = true;
+                currentEmployee = EMPLOYEES[employeeId];
+                
+                // Hide login panel
+                document.getElementById('employee-login-panel').style.display = 'none';
+                
+                // Show welcome panel
+                document.getElementById('welcome-panel').style.display = 'block';
+                document.getElementById('employee-name').textContent = currentEmployee.name;
+                document.getElementById('display-employee-id').textContent = employeeId;
+                
+                // Show admin access button if employee has admin role
+                if (currentEmployee.role === 'admin') {
+                    document.getElementById('admin-access-btn').style.display = 'block';
+                }
+                
+                // Clear form
+                document.getElementById('employee-id').value = '';
+                document.getElementById('employee-password').value = '';
+                errorDiv.style.display = 'none';
+                
+                renderAllSections();
+            } else {
+                showError('Invalid Employee ID or Password', 'login-error');
+            }
+        }
+
+        function employeeLogout() {
+            isEmployeeAuthenticated = false;
+            isAdmin = false;
+            currentEmployee = null;
+            
+            // Hide all panels except login
+            document.getElementById('welcome-panel').style.display = 'none';
+            document.getElementById('admin-panel').style.display = 'none';
+            document.getElementById('admin-login-panel').style.display = 'none';
+            document.getElementById('employee-login-panel').style.display = 'block';
+            
+            // Hide admin access button
+            document.getElementById('admin-access-btn').style.display = 'none';
+            
+            renderAllSections();
+        }
+
+        function showAdminLogin() {
+            if (currentEmployee && currentEmployee.role === 'admin') {
+                document.getElementById('welcome-panel').style.display = 'none';
+                document.getElementById('admin-login-panel').style.display = 'block';
+            }
+        }
+
+        function adminLogin() {
+            const password = document.getElementById('admin-password').value;
+            
+            // Hide any previous errors
+            hideError('admin-login-error');
+            
+            if (!password) {
+                showError('Please enter the admin password', 'admin-login-error');
+                return;
+            }
+            
+            if (password === ADMIN_PASSWORD) {
+                isAdmin = true;
+                document.getElementById('admin-login-panel').style.display = 'none';
+                document.getElementById('admin-panel').style.display = 'block';
+                document.getElementById('admin-password').value = '';
+                renderAllSections();
+            } else {
+                showError('Incorrect admin password. Please try again.', 'admin-login-error');
+                document.getElementById('admin-password').value = '';
+            }
+        }
+
+        function cancelAdminLogin() {
+            document.getElementById('admin-login-panel').style.display = 'none';
+            document.getElementById('welcome-panel').style.display = 'block';
+            document.getElementById('admin-password').value = '';
+            hideError('admin-login-error');
+        }
+
+        function adminLogout() {
+            isAdmin = false;
+            document.getElementById('admin-panel').style.display = 'none';
+            document.getElementById('welcome-panel').style.display = 'block';
+            renderAllSections();
+        }
+
+        // Employee management functions
+        function showTab(tabName) {
+            // Hide all tab contents
+            document.getElementById('content-management').style.display = 'none';
+            document.getElementById('employee-management').style.display = 'none';
+            
+            // Remove active class from all tabs
+            document.querySelectorAll('.admin-tab').forEach(tab => tab.classList.remove('active'));
+            
+            // Show selected tab content
+            if (tabName === 'content') {
+                document.getElementById('content-management').style.display = 'block';
+                document.getElementById('content-tab').classList.add('active');
+            } else if (tabName === 'employees') {
+                document.getElementById('employee-management').style.display = 'block';
+                document.getElementById('employees-tab').classList.add('active');
+                renderEmployeesList();
+            }
+        }
+
+        function addEmployee() {
+            const employeeId = document.getElementById('new-employee-id').value.toUpperCase().trim();
+            const name = document.getElementById('new-employee-name').value.trim();
+            const password = document.getElementById('new-employee-password').value.trim();
+            const role = document.getElementById('new-employee-role').value;
+
+            if (!employeeId || !name || !password) {
+                alert('Please fill in all fields');
+                return;
+            }
+
+            if (EMPLOYEES[employeeId]) {
+                alert('Employee ID already exists. Please use a different ID.');
+                return;
+            }
+
+            EMPLOYEES[employeeId] = {
+                password: password,
+                name: name,
+                role: role
+            };
+
+            saveEmployees();
+            renderEmployeesList();
+
+            // Clear form
+            document.getElementById('new-employee-id').value = '';
+            document.getElementById('new-employee-name').value = '';
+            document.getElementById('new-employee-password').value = '';
+            document.getElementById('new-employee-role').value = 'employee';
+
+            alert(`Employee ${name} (${employeeId}) has been added successfully!`);
+        }
+
+        function removeEmployee(employeeId) {
+            if (employeeId === currentEmployee?.id) {
+                alert('You cannot remove your own account while logged in.');
+                return;
+            }
+
+            if (confirm(`Are you sure you want to remove employee ${EMPLOYEES[employeeId].name} (${employeeId})?`)) {
+                delete EMPLOYEES[employeeId];
+                saveEmployees();
+                renderEmployeesList();
+            }
+        }
+
+        function renderEmployeesList() {
+            const container = document.getElementById('employees-list');
+            const employeeIds = Object.keys(EMPLOYEES);
+
+            if (employeeIds.length === 0) {
+                container.innerHTML = '<div style="text-align: center; color: #999; padding: 2rem;">No employees added yet.</div>';
+                return;
+            }
+
+            container.innerHTML = employeeIds.map(employeeId => {
+                const employee = EMPLOYEES[employeeId];
+                return `
+                    <div class="employee-item">
+                        <div class="employee-info">
+                            <div class="employee-id">${employeeId}</div>
+                            <div class="employee-details">
+                                ${employee.name}
+                                <span class="employee-role-badge ${employee.role === 'admin' ? 'role-admin' : 'role-employee'}">
+                                    ${employee.role.toUpperCase()}
+                                </span>
+                                <br>
+                                Password: ${employee.password}
+                            </div>
+                        </div>
+                        <div class="link-actions">
+                            <button class="btn btn-small btn-danger" onclick="removeEmployee('${employeeId}')">Remove</button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Data storage and loading functions
+        function saveEmployees() {
+            window.employeeData = EMPLOYEES;
+        }
+
+        function loadEmployees() {
+            if (window.employeeData) {
+                EMPLOYEES = window.employeeData;
+            }
+        }
+
+        // Load data from memory on page load
+        function loadData() {
+            const saved = window.portalData || portalData;
+            portalData = saved;
+            loadEmployees();
+            renderAllSections();
+        }
+
+        // Save data to memory
+        function saveData() {
+            window.portalData = portalData;
+        }
+
+        // Add new item
+        function addItem() {
+            const section = document.getElementById('section-select').value;
+            const title = document.getElementById('item-title').value.trim();
+            const url = document.getElementById('item-url').value.trim();
+            const description = document.getElementById('item-description').value.trim();
+
+            if (!title) {
+                alert('Please enter a title');
+                return;
+            }
+
+            const newItem = {
+                id: Date.now(),
+                title: title,
+                url: url,
+                description: description
+            };
+
+            portalData[section].push(newItem);
+            saveData();
+            renderSection(section);
+
+            // Clear form
+            document.getElementById('item-title').value = '';
+            document.getElementById('item-url').value = '';
+            document.getElementById('item-description').value = '';
+        }
+
+        // Remove item
+        function removeItem(section, itemId) {
+            if (confirm('Are you sure you want to remove this item?')) {
+                portalData[section] = portalData[section].filter(item => item.id !== itemId);
+                saveData();
+                renderSection(section);
+            }
+        }
+
+        // Render a specific section
+        function renderSection(sectionId) {
+            const container = document.getElementById(sectionId);
+            const items = portalData[sectionId] || [];
+
+            if (!isEmployeeAuthenticated) {
+                container.innerHTML = '<div style="text-align: center; color: #999; padding: 2rem;">Please sign in to view content</div>';
+                return;
+            }
+
+            if (items.length === 0) {
+                container.innerHTML = '<div style="text-align: center; color: #999; padding: 2rem;">No items yet.' + (isAdmin ? ' Add some above!' : '') + '</div>';
+                return;
+            }
+
+            container.innerHTML = items.map(item => `
+                <div class="link-item">
+                    <div class="link-content">
+                        ${item.url ? 
+                            `<a href="${item.url}" target="_blank" class="link-title">${item.title}</a>` :
+                            `<span class="link-title">${item.title}</span>`
+                        }
+                        ${item.description ? `<div class="link-description">${item.description}</div>` : ''}
+                    </div>
+                    ${isAdmin ? `
+                        <div class="link-actions">
+                            <button class="btn btn-small btn-danger" onclick="removeItem('${sectionId}', ${item.id})">Remove</button>
+                        </div>
+                    ` : ''}
+                </div>
+            `).join('');
+        }
+
+        // Render all sections
+        function renderAllSections() {
+            Object.keys(portalData).forEach(renderSection);
+        }
+
+        // Initialize with sample data if none exists
+        function initializeWithSamples() {
+            if (Object.values(portalData).every(arr => arr.length === 0)) {
+                portalData = {
+                    'important-links': [
+                        {
+                            id: 1,
+                            title: 'Company Portal',
+                            url: 'https://portal.company.com',
+                            description: 'Main company intranet and resources'
+                        },
+                        {
+                            id: 2,
+                            title: 'Warehouse Management System',
+                            url: 'https://wms.company.com',
+                            description: 'Track inventory and shipments'
+                        }
+                    ],
+                    'work-instructions': [
+                        {
+                            id: 3,
+                            title: 'Daily Opening Procedures',
+                            url: '',
+                            description: '1. Check overnight reports 2. Review daily schedules 3. Conduct safety briefing'
+                        },
+                        {
+                            id: 4,
+                            title: 'Safety Protocols',
+                            url: 'https://safety.company.com',
+                            description: 'Emergency procedures and safety guidelines'
+                        }
+                    ],
+                    'quick-access': [
+                        {
+                            id: 5,
+                            title: 'Shift Schedule',
+                            url: 'https://schedule.company.com',
+                            description: 'View current and upcoming shift assignments'
+                        },
+                        {
+                            id: 6,
+                            title: 'Time Clock',
+                            url: 'https://timeclock.company.com',
+                            description: 'Clock in/out and view time records'
+                        }
+                    ],
+                    'resources': [
+                        {
+                            id: 7,
+                            title: 'Training Materials',
+                            url: 'https://training.company.com',
+                            description: 'Access to all training documents and videos'
+                        },
+                        {
+                            id: 8,
+                            title: 'IT Support',
+                            url: '',
+                            description: 'Contact: ext. 1234 or it-support@company.com'
+                        }
+                    ]
+                };
+                saveData();
+            }
+        }
+
+        // Initialize the page
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeWithSamples();
+            loadData();
+            // Show employee login on page load
+            document.getElementById('employee-login-panel').style.display = 'block';
+        });
+
+        // Allow Enter key for login
+        document.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                if (e.target.id === 'employee-password' || e.target.id === 'employee-id') {
+                    employeeLogin();
+                } else if (e.target.id === 'admin-password') {
+                    adminLogin();
+                } else if (isAdmin && (e.target.id === 'item-title' || e.target.id === 'item-url')) {
+                    addItem();
+                }
+            }
+        });
+    </script>
+</body>
+</html>
